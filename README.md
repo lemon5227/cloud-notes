@@ -165,7 +165,7 @@ infra/                    OpenTofu: everything in Azure
   deploy.yml              reusable: deploy via Run command + verify over HTTP
   rollback.yml            manual: redeploy an earlier image by commit SHA
 evidence/                 provisioning output and screenshots
-docs/                     study notes (Chinese)
+docs/                     study notes and demo script (Chinese)
 ```
 
 ## One-time prerequisites
