@@ -1,0 +1,45 @@
+# The application stack: the same file runs on the Azure VM and in the CI
+# smoke test. On the VM it lives in /opt/cloud-notes next to db.env.
+#
+#   Internet ──:80──▶ web (gunicorn :8000) ──cloud-notes_default network──▶ db (:5432)
+#
+# Only `web` publishes a port. `db` has no `ports:`, so PostgreSQL is reachable
+# only from containers of this project, never from the VM's public IP.
+name: cloud-notes
+
+services:
+  web:
+    # Set by the deployment (.env file next to this one): ghcr.io/<owner>/cloud-notes:sha-<commit>
+    image: ${APP_IMAGE:?set APP_IMAGE to the image to run}
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:8000"
+    env_file: db.env           # POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB
+    environment:
+      POSTGRES_HOST: db        # the service name below, resolved by Compose's DNS
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    env_file: db.env           # the image creates this user and database at first start
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  # A named volume: Docker keeps it when containers are replaced or removed.
+  # Only `docker compose down -v` or deleting the VM's disk removes the notes.
+  pgdata:

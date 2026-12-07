@@ -1,0 +1,48 @@
+# Manual rollback: run an image that the pipeline built earlier, no rebuild.
+# Actions → Roll back → Run workflow → paste a full commit SHA from main.
+name: Roll back
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full 40-character commit SHA of the version to run
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+    env:
+      SHA: ${{ inputs.sha }} # human input: checked, and used only via env
+    steps:
+      - name: Check the input
+        run: |
+          if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Not a full 40-character commit SHA: $SHA"
+            exit 1
+          fi
+      - name: Check that the pipeline built an image for it
+        id: image
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:sha-$SHA"
+          if ! docker buildx imagetools inspect "$IMAGE" >/dev/null; then
+            echo "::error::$IMAGE does not exist in GHCR (only commits pushed to main have images)"
+            exit 1
+          fi
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: check
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      image: ${{ needs.check.outputs.image }}
+      version: ${{ inputs.sha }}

@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (git-ignored) and fill in the two values.
+subscription_id = "00000000-0000-0000-0000-000000000000"
+location        = "polandcentral" # one of YOUR allowed regions
+
+# Object ID (not appId) of the GitHub Actions service principal; see README.
+# Leave empty on the first apply if you have not created it yet.
+deployer_object_id = ""

@@ -1,0 +1,23 @@
+#cloud-config
+# Runs once, at the VM's first boot. Prepares the runtime only; the
+# application itself is started later by the GitHub Actions pipeline.
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+
+write_files:
+  # Database credentials for compose.yaml (env_file: db.env). Root only.
+  - path: /opt/cloud-notes/db.env
+    owner: root:root
+    permissions: "0600"
+    content: |
+      POSTGRES_USER=notes
+      POSTGRES_DB=notes
+      POSTGRES_PASSWORD=${db_password}
+
+runcmd:
+  # The VM has 1 GiB of memory: add 2 GiB of swap, kept after reboots.
+  - fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  - echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  - systemctl enable --now docker

@@ -1,0 +1,110 @@
+# Reusable workflow: releases one image to the VM, then verifies it.
+# Called by pipeline.yml (new version) and rollback.yml (earlier version).
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: Image to run, ghcr.io/<owner>/cloud-notes:sha-<commit>
+        type: string
+        required: true
+      version:
+        description: Full commit SHA that /version must report afterwards
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+# Must match the names in infra/variables.tf.
+env:
+  RESOURCE_GROUP: cloud-notes-rg
+  VM_NAME: cloud-notes-vm
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # The environment holds the OIDC trust: Azure accepts only tokens of jobs
+    # in the `production` environment of this repository, which in turn
+    # accepts only the main branch.
+    environment:
+      name: production
+      url: ${{ steps.url.outputs.url }}
+    # One production deployment at a time; a second one waits.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    outputs:
+      url: ${{ steps.url.outputs.url }}
+    steps:
+      # compose.yaml and deploy.sh of the version being deployed.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.version }}
+      - name: Log in to Azure with OIDC (no stored secret)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Run deploy.sh on the VM (Run command, no SSH)
+        env:
+          IMAGE: ${{ inputs.image }}
+        run: |
+          # The image and compose.yaml are passed as parameters ($1, $2 on
+          # the VM): treated as data, never pasted into the script as code.
+          OUT=$(az vm run-command invoke \
+            --resource-group "$RESOURCE_GROUP" --name "$VM_NAME" \
+            --command-id RunShellScript \
+            --scripts @deploy/deploy.sh \
+            --parameters "$IMAGE" "$(base64 -w0 compose.yaml)" \
+            --query 'value[0].message' -o tsv)
+          echo "$OUT"
+          # Run command reports success even if the script fails, so look
+          # for the script's own success marker.
+          if ! grep -q "DEPLOY_OK" <<<"$OUT"; then
+            echo "::error::deploy.sh on the VM did not report DEPLOY_OK (see the log above)"
+            exit 1
+          fi
+      - name: Find the application URL
+        id: url
+        run: |
+          FQDN=$(az vm show -d -g "$RESOURCE_GROUP" -n "$VM_NAME" --query fqdns -o tsv)
+          IP=$(az vm show -d -g "$RESOURCE_GROUP" -n "$VM_NAME" --query publicIps -o tsv)
+          echo "url=http://${FQDN:-$IP}" >> "$GITHUB_OUTPUT"
+
+  # Do not trust the deployment: ask the running application over the
+  # internet, like a user would.
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    env:
+      URL: ${{ needs.deploy.outputs.url }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: /version reports the deployed commit
+        run: |
+          for i in $(seq 1 12); do
+            LIVE=$(curl -fsS --max-time 5 "$URL/version" || true)
+            if [ "$LIVE" = "$VERSION" ]; then
+              echo "Version $LIVE is live at $URL"
+              exit 0
+            fi
+            echo "Attempt $i: /version answered '$LIVE', retrying in 5 s"
+            sleep 5
+          done
+          echo "::error::$URL/version does not report $VERSION"
+          exit 1
+      - name: /healthz reports that the database answers
+        run: test "$(curl -fsS --max-time 5 "$URL/healthz")" = "ok"
+      - name: The home page lists notes from the database
+        run: curl -fsS --max-time 5 "$URL/" | grep -q "<h1>"
+      - name: Summary
+        run: |
+          {
+            echo "### Deployed \`$VERSION\`"
+            echo "- URL: $URL"
+            echo "- /version, /healthz (database) and / checked"
+          } >> "$GITHUB_STEP_SUMMARY"
