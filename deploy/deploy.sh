@@ -2,20 +2,22 @@
 # Releases one application version with Docker Compose.
 #
 # Runs ON THE VM as root: the pipeline sends this file through
-#   az vm run-command invoke --scripts @deploy/deploy.sh --parameters <image> <compose.yaml as base64>
-# so no SSH port is needed. The CI smoke test runs the same file on the runner
-# (DEPLOY_DIR points to a temporary directory there).
+#   az vm run-command invoke --scripts @deploy/deploy.sh \
+#     --parameters IMAGE=<image> COMPOSE_B64=<compose.yaml as base64>
+# so no SSH port is needed. Run command turns each NAME=value parameter into
+# an environment variable of the script. The CI smoke test runs the same file
+# on the runner with positional arguments (DEPLOY_DIR = a temporary directory).
 #
-#   $1  image to run, e.g. ghcr.io/<owner>/cloud-notes:sha-<commit>
-#   $2  compose.yaml of the same commit, base64-encoded
+#   IMAGE / $1        image to run, e.g. ghcr.io/<owner>/cloud-notes:sha-<commit>
+#   COMPOSE_B64 / $2  compose.yaml of the same commit, base64-encoded
 #
 # db.env (the database password) is NOT sent: cloud-init wrote it into
 # DEPLOY_DIR when OpenTofu created the VM. The PostgreSQL data stays in the
 # named volume cloud-notes_pgdata; this script never removes volumes.
 set -euo pipefail
 
-IMAGE="$1"
-COMPOSE_B64="$2"
+IMAGE="${IMAGE:-${1:?usage: deploy.sh <image> <compose.yaml base64>}}"
+COMPOSE_B64="${COMPOSE_B64:-${2:?usage: deploy.sh <image> <compose.yaml base64>}}"
 DIR="${DEPLOY_DIR:-/opt/cloud-notes}"
 
 if [ -z "${DEPLOY_DIR:-}" ]; then

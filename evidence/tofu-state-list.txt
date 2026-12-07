@@ -1,0 +1,12 @@
+azurerm_linux_virtual_machine.app
+azurerm_network_interface.app
+azurerm_network_security_group.app
+azurerm_public_ip.app
+azurerm_resource_group.main
+azurerm_role_assignment.deployer[0]
+azurerm_subnet.app
+azurerm_subnet_network_security_group_association.app
+azurerm_virtual_network.main
+random_password.db
+random_string.suffix
+tls_private_key.admin

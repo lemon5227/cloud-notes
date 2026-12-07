@@ -88,7 +88,7 @@
   - `image`（`needs: [test, iac]`）：先构建镜像并加载到本地做冒烟测试，测试通过后才推送到 GHCR（只在 push 时推送）。镜像标签是 `sha-<SHA>`。
   - `deploy`：调用可复用工作流 deploy.yml（只在 push 时运行）。
 - **deploy.yml**（`on: workflow_call`）：
-  - `deploy` 作业：`environment: production`，`azure/login` 用 OIDC 登录，`az vm run-command invoke --scripts @deploy/deploy.sh --parameters 镜像 compose的base64`，然后检查输出中有没有 `DEPLOY_OK`（因为即使脚本失败，Run command 本身也会报告成功）。
+  - `deploy` 作业：`environment: production`，`azure/login` 用 OIDC 登录，`az vm run-command invoke --scripts @deploy/deploy.sh --parameters IMAGE=镜像 COMPOSE_B64=compose的base64`（具名参数在 VM 上会变成环境变量），然后检查输出中有没有 `DEPLOY_OK`（因为即使脚本失败，Run command 本身也会报告成功）。
   - `verify` 作业：从公网检查 `/version` 是否等于提交 SHA（重试 12 次，每次间隔 5 秒）、`/healthz` 是否返回 ok、首页能否打开，并把结果写进运行摘要。
   - `concurrency: deploy-production`：同一时间只允许一个部署。
 - **rollback.yml**：手动触发，输入一个完整的 SHA。先用正则校验格式，再确认 GHCR 里有这个镜像，然后调用同一个 deploy.yml（checkout 的是那个提交的 compose.yaml）。回滚不需要重新构建。
@@ -105,7 +105,7 @@
 | `cloud-notes-nsg` | Network security group | 防火墙：只允许 TCP 80 入站。22 和 5432 没有允许规则，会被内置的 DenyAllInBound（优先级 65500）拒绝 | 免费 |
 | `cloud-notes-ip` | Public IP，Standard SKU，Static | 固定公网地址，外加 DNS 名 `cloud-notes-xxxxxx.<region>.cloudapp.azure.com` | 约 $3.7/月 |
 | `cloud-notes-nic` | Network interface | 虚拟机的网卡，连接子网私有 IP 和公网 IP | 免费 |
-| `cloud-notes-vm` | Linux VM，Standard_B2ats_v2 | 2 vCPU、1 GiB 内存的突发型虚拟机，跑 Docker | 约 $7–9/月 |
+| `cloud-notes-vm` | Linux VM，Standard_B2ts_v2（swedencentral） | 2 vCPU、1 GiB 内存的突发型虚拟机，跑 Docker（原计划用免费额度内的 B2ats_v2，但当时没有容量） | 约 $8–9/月，从 $100 学生额度里扣 |
 | `cloud-notes-osdisk` | Managed disk，Standard SSD | 系统盘，Docker 卷（也就是数据库数据）也在上面 | 约 $2–3/月 |
 | role assignment | RBAC | 流水线身份只能管理这个资源组里的虚拟机 | 免费 |
 | （手动创建）Entra app `cloud-notes-github` | App registration + federated credential | GitHub Actions 的身份，只信任 `production` 环境签发的令牌 | 免费 |
@@ -158,7 +158,14 @@ Azure 负责物理机、虚拟化、网络底层、磁盘持久性、Run command
 
 **HTTPS 呢？** 现在只有 HTTP。可以在前面加 Caddy 容器自动申请 Let's Encrypt 证书，同时在 NSG 里开 443 端口。
 
-## 6. 课程其他内容快速复习（答辩可能问到）
+## 6. 实际部署时踩过的坑（答辩时可以讲，体现排错能力）
+
+1. **区域和规格限制**：学生订阅只允许 5 个区域（polandcentral、switzerlandnorth、austriaeast、swedencentral、belgiumcentral）。`Standard_B2ats_v2` 在 polandcentral 和 austriaeast 显示 `NotAvailableForSubscription`，所以选了 swedencentral。
+2. **容量不足**：第一次 `tofu apply` 在 swedencentral 报 `AllocationFailed`（当时这个区域没有 B2ats_v2 的空闲容量），其余 11 个资源都已创建。按 Azure 的建议改成 `Standard_B2ts_v2`（只改了 tfvars 里的 `vm_size`）。重新 apply 时又报“资源已存在”，原因是 Azure 留下了一个创建失败的虚拟机对象，但它不在 state 里。删掉这个对象后再 apply 就成功了，这次只新增了 1 个资源，因为另外 11 个已经在 state 里。这正好说明了 state 的作用：OpenTofu 只认 state 里记录的资源。
+3. **zsh 的 `:e` 修饰符**：创建联邦凭据时写的是 `"$SUB_PREFIX:environment:production"`，zsh 把 `$SUB_PREFIX:e` 当成“取扩展名”的修饰符，结果 subject 变成了 `nvironment:production`，OIDC 登录必然会失败。改成 `${SUB_PREFIX}` 就好了。教训是：创建完要用 `federated-credential list` 核对一遍。
+4. **Run command 的参数**：lab 09 用 `$1` 接收一个参数。我传了两个没有名字的参数，结果在 VM 上 Run command 生成了 `export <值>` 语句，`$2` 取不到值，deploy.sh 失败。流水线检查 `DEPLOY_OK` 标记，把这个错误拦了下来；如果不检查，Run command 本身会显示成功。改成 `IMAGE=...`、`COMPOSE_B64=...` 这样的具名参数后，Run command 会把它们导出成环境变量。
+
+## 7. 课程其他内容快速复习（答辩可能问到）
 
 - **Lab 1–2 虚拟机自动化**：custom data / cloud-init 只在首次启动时执行；systemd 服务实现开机自启。
 - **Lab 3 Docker**：镜像和容器的区别；容器的可写层在容器删除后就没了；bind mount 和命名卷的区别；Compose 提供服务名 DNS 和内部网络。

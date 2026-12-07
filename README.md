@@ -187,8 +187,14 @@ Tools: Azure CLI, OpenTofu ≥ 1.8, Git, a GitHub account.
    az rest --url '/subscriptions/{subscriptionId}/providers/Microsoft.Authorization/policyAssignments?api-version=2023-04-01&$filter=atScope()' --query "join(', ', value[].properties.parameters.listOfAllowedLocations.value[]) || 'No region policy found: every region is allowed'" -o tsv
    ```
 
-   Pick the one closest to Hungary; check the VM size is offered there:
-   `az vm list-skus -l <region> --size Standard_B2ats_v2 -o table`.
+   Pick one and check the VM size is offered there (empty *Restrictions*):
+   `az vm list-skus -l swedencentral --size Standard_B2ats_v2 -o table`.
+
+   This deployment uses **`swedencentral`** with **`Standard_B2ts_v2`**:
+   `Standard_B2ats_v2` (in the free-services list of Azure for Students) was
+   `NotAvailableForSubscription` in polandcentral and austriaeast, and in
+   swedencentral the first apply failed with `AllocationFailed` (no capacity);
+   Azure suggested `Standard_B2ts_v2`, set with `vm_size` in `terraform.tfvars`.
 
 3. **Pipeline identity** (Entra app registration + federated credential for
    the `production` environment of this repository):
@@ -201,7 +207,7 @@ Tools: Azure CLI, OpenTofu ≥ 1.8, Git, a GitHub account.
    az ad app federated-credential create --id "$APP_ID" --parameters "{
      \"name\": \"github-production\",
      \"issuer\": \"https://token.actions.githubusercontent.com\",
-     \"subject\": \"$SUB_PREFIX:environment:production\",
+     \"subject\": \"${SUB_PREFIX}:environment:production\",
      \"audiences\": [\"api://AzureADTokenExchange\"]
    }"
    echo "AZURE_CLIENT_ID=$APP_ID"
@@ -209,6 +215,11 @@ Tools: Azure CLI, OpenTofu ≥ 1.8, Git, a GitHub account.
    echo "AZURE_SUBSCRIPTION_ID=$(az account show --query id -o tsv)"
    echo "deployer_object_id=$SP_OBJECT_ID"
    ```
+
+   Write `${SUB_PREFIX}` with braces: in zsh (the macOS default shell)
+   `$SUB_PREFIX:e...` is read as the `:e` modifier and silently produces the
+   subject `nvironment:production`. Check the result with
+   `az ad app federated-credential list --id "$APP_ID" --query "[].subject"`.
 
    The role assignment is **not** done here: OpenTofu creates it
    (`infra/identity.tf`) from `deployer_object_id`.
@@ -344,11 +355,13 @@ empty), so it is a manual operation.
 
 Approximate pay-as-you-go prices (Dec 2026, check the
 [Azure pricing calculator](https://azure.microsoft.com/pricing/calculator/)
-for your region); covered by the Azure for Students credit:
+for your region). Everything is paid from the Azure for Students credit
+($100, no credit card; remaining balance at
+<https://www.microsoftazuresponsorships.com/Balance>):
 
 | Resource | ≈ per month |
 | --- | --- |
-| VM `Standard_B2ats_v2` (2 vCPU, 1 GiB), running 24/7 | $7–9 |
+| VM `Standard_B2ts_v2` (2 vCPU, 1 GiB), running 24/7 (`Standard_B2ats_v2` would be free: 750 h/month in the Azure for Students free services, when it has capacity) | $8–9 |
 | OS disk, Standard SSD 30 GiB | $2–3 |
 | Standard static public IP | $3.7 |
 | VNet, NSG, NIC, role assignment, GHCR (public), GitHub Actions (public repo) | free |

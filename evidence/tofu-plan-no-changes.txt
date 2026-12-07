@@ -1,0 +1,3 @@
+azurerm_linux_virtual_machine.app: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Compute/virtualMachines/cloud-notes-vm]
+
+No changes. Your infrastructure matches the configuration.

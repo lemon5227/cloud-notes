@@ -53,13 +53,14 @@ jobs:
         env:
           IMAGE: ${{ inputs.image }}
         run: |
-          # The image and compose.yaml are passed as parameters ($1, $2 on
-          # the VM): treated as data, never pasted into the script as code.
+          # The image and compose.yaml are passed as NAME=value parameters,
+          # which Run command exports as environment variables on the VM:
+          # treated as data, never pasted into the script as code.
           OUT=$(az vm run-command invoke \
             --resource-group "$RESOURCE_GROUP" --name "$VM_NAME" \
             --command-id RunShellScript \
             --scripts @deploy/deploy.sh \
-            --parameters "$IMAGE" "$(base64 -w0 compose.yaml)" \
+            --parameters "IMAGE=$IMAGE" "COMPOSE_B64=$(base64 -w0 compose.yaml)" \
             --query 'value[0].message' -o tsv)
           echo "$OUT"
           # Run command reports success even if the script fails, so look

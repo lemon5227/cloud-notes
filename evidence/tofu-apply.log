@@ -1,0 +1,99 @@
+random_string.suffix: Refreshing state... [id=0k4kc7]
+random_password.db: Refreshing state... [id=none]
+tls_private_key.admin: Refreshing state... [id=b34756774d9b5375e9985bbe317f0e2850bcc296]
+azurerm_resource_group.main: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg]
+azurerm_public_ip.app: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/publicIPAddresses/cloud-notes-ip]
+azurerm_network_security_group.app: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/networkSecurityGroups/cloud-notes-nsg]
+azurerm_role_assignment.deployer[0]: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Authorization/roleAssignments/45314b66-41ee-7aa5-3905-6725a073354d]
+azurerm_virtual_network.main: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/virtualNetworks/cloud-notes-vnet]
+azurerm_subnet.app: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/virtualNetworks/cloud-notes-vnet/subnets/app-subnet]
+azurerm_subnet_network_security_group_association.app: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/virtualNetworks/cloud-notes-vnet/subnets/app-subnet]
+azurerm_network_interface.app: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/networkInterfaces/cloud-notes-nic]
+
+OpenTofu used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+OpenTofu will perform the following actions:
+
+  # azurerm_linux_virtual_machine.app will be created
+  + resource "azurerm_linux_virtual_machine" "app" {
+      + admin_username                                         = "azureuser"
+      + allow_extension_operations                             = (known after apply)
+      + bypass_platform_safety_checks_on_user_schedule_enabled = false
+      + computer_name                                          = (known after apply)
+      + custom_data                                            = (sensitive value)
+      + disable_password_authentication                        = true
+      + disk_controller_type                                   = (known after apply)
+      + extensions_time_budget                                 = "PT1H30M"
+      + id                                                     = (known after apply)
+      + location                                               = "swedencentral"
+      + max_bid_price                                          = -1
+      + name                                                   = "cloud-notes-vm"
+      + network_interface_ids                                  = [
+          + "/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/networkInterfaces/cloud-notes-nic",
+        ]
+      + os_managed_disk_id                                     = (known after apply)
+      + patch_assessment_mode                                  = (known after apply)
+      + patch_mode                                             = (known after apply)
+      + platform_fault_domain                                  = -1
+      + priority                                               = "Regular"
+      + private_ip_address                                     = (known after apply)
+      + private_ip_addresses                                   = (known after apply)
+      + provision_vm_agent                                     = (known after apply)
+      + public_ip_address                                      = (known after apply)
+      + public_ip_addresses                                    = (known after apply)
+      + resource_group_name                                    = "cloud-notes-rg"
+      + size                                                   = "Standard_B2ts_v2"
+      + tags                                                   = {
+          + "course"  = "elte-cloud-native-2026"
+          + "project" = "cloud-notes"
+        }
+      + virtual_machine_id                                     = (known after apply)
+      + vm_agent_platform_updates_enabled                      = (known after apply)
+
+      + admin_ssh_key {
+          + public_key = <<-EOT
+                ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCrrbecvG26CysWhcLHRR6vBMRBh7zK2IG7zbtHmGdpYGumtFX1JzPyZ+p7bCIHet88y0kXliQAv4EIQL9iRyYqAHeh8pZAxUYRBubHIqGYelvJ8PR51/+hhqUVaoY8x4hYwHolMgaIFpfpef6dPoDnrAQbCDI3oXuUOATvhTiBRg1pY52IJl7hOssT+FvmiLul0kacTulr8O5A7tcQ4l8BKaB019yZivju+jJ9L8LsPIVNmbwg/k8DXO7H5V72snxF4FMWd2oj7SP2mrrpI3sLqcNwVhx85HFqwGnaEjB5chVFlJUvknIBwqfaNaIkCP0TeBzkWeRkDUtLKIUh8xVEcYzXhVYfFsHGKmZK/yU8ee24QSYlkkfg9d4Km74EsXyFttS1iaTrFlvGn0uQIGivN8y6AvjcB1yP5eiwDeBqqJmT6omdIUOIzNrtKhGgizkL9hfmxiFBtyxVjO7B96X7S3RYKavXb58XRSuIorL/74teO5Nn3eaZklSIuDskM1qmaRTUlU/47kO6Jj9QjcFrUbzb2GhCq4avug+jjMf3Xb6Lw82wXZr9qIQD4F0F0glBPqZT1KKUKgLzaIcmnhbCEvpt0TAUi4/aYSqurwWh7INDFgb94ZBCyhg/aHc0lthbtUb6TUMJXALVk/VI2VzFc/xSubuBOxxPAw5Rw3Pixw==
+            EOT
+          + username   = "azureuser"
+        }
+
+      + boot_diagnostics {}
+
+      + os_disk {
+          + caching                   = "ReadWrite"
+          + disk_size_gb              = (known after apply)
+          + id                        = (known after apply)
+          + name                      = "cloud-notes-osdisk"
+          + storage_account_type      = "StandardSSD_LRS"
+          + write_accelerator_enabled = false
+        }
+
+      + source_image_reference {
+          + offer     = "ubuntu-24_04-lts"
+          + publisher = "Canonical"
+          + sku       = "server"
+          + version   = "latest"
+        }
+
+      + termination_notification (known after apply)
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+azurerm_linux_virtual_machine.app: Creating...
+azurerm_linux_virtual_machine.app: Still creating... [10s elapsed]
+azurerm_linux_virtual_machine.app: Still creating... [20s elapsed]
+azurerm_linux_virtual_machine.app: Still creating... [30s elapsed]
+azurerm_linux_virtual_machine.app: Still creating... [40s elapsed]
+azurerm_linux_virtual_machine.app: Creation complete after 49s [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Compute/virtualMachines/cloud-notes-vm]
+
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+app_url = "http://cloud-notes-0k4kc7.swedencentral.cloudapp.azure.com"
+deployer_role_assigned = true
+public_ip = "135.116.70.198"
+resource_group = "cloud-notes-rg"
+vm_name = "cloud-notes-vm"

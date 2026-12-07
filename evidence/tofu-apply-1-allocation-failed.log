@@ -1,0 +1,332 @@
+
+OpenTofu used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+OpenTofu will perform the following actions:
+
+  # azurerm_linux_virtual_machine.app will be created
+  + resource "azurerm_linux_virtual_machine" "app" {
+      + admin_username                                         = "azureuser"
+      + allow_extension_operations                             = (known after apply)
+      + bypass_platform_safety_checks_on_user_schedule_enabled = false
+      + computer_name                                          = (known after apply)
+      + custom_data                                            = (sensitive value)
+      + disable_password_authentication                        = true
+      + disk_controller_type                                   = (known after apply)
+      + extensions_time_budget                                 = "PT1H30M"
+      + id                                                     = (known after apply)
+      + location                                               = "swedencentral"
+      + max_bid_price                                          = -1
+      + name                                                   = "cloud-notes-vm"
+      + network_interface_ids                                  = (known after apply)
+      + os_managed_disk_id                                     = (known after apply)
+      + patch_assessment_mode                                  = (known after apply)
+      + patch_mode                                             = (known after apply)
+      + platform_fault_domain                                  = -1
+      + priority                                               = "Regular"
+      + private_ip_address                                     = (known after apply)
+      + private_ip_addresses                                   = (known after apply)
+      + provision_vm_agent                                     = (known after apply)
+      + public_ip_address                                      = (known after apply)
+      + public_ip_addresses                                    = (known after apply)
+      + resource_group_name                                    = "cloud-notes-rg"
+      + size                                                   = "Standard_B2ats_v2"
+      + tags                                                   = {
+          + "course"  = "elte-cloud-native-2026"
+          + "project" = "cloud-notes"
+        }
+      + virtual_machine_id                                     = (known after apply)
+      + vm_agent_platform_updates_enabled                      = (known after apply)
+
+      + admin_ssh_key {
+          + public_key = (known after apply)
+          + username   = "azureuser"
+        }
+
+      + boot_diagnostics {}
+
+      + os_disk {
+          + caching                   = "ReadWrite"
+          + disk_size_gb              = (known after apply)
+          + id                        = (known after apply)
+          + name                      = "cloud-notes-osdisk"
+          + storage_account_type      = "StandardSSD_LRS"
+          + write_accelerator_enabled = false
+        }
+
+      + source_image_reference {
+          + offer     = "ubuntu-24_04-lts"
+          + publisher = "Canonical"
+          + sku       = "server"
+          + version   = "latest"
+        }
+
+      + termination_notification (known after apply)
+    }
+
+  # azurerm_network_interface.app will be created
+  + resource "azurerm_network_interface" "app" {
+      + accelerated_networking_enabled = false
+      + applied_dns_servers            = (known after apply)
+      + id                             = (known after apply)
+      + internal_domain_name_suffix    = (known after apply)
+      + ip_forwarding_enabled          = false
+      + location                       = "swedencentral"
+      + mac_address                    = (known after apply)
+      + name                           = "cloud-notes-nic"
+      + private_ip_address             = (known after apply)
+      + private_ip_addresses           = (known after apply)
+      + resource_group_name            = "cloud-notes-rg"
+      + tags                           = {
+          + "course"  = "elte-cloud-native-2026"
+          + "project" = "cloud-notes"
+        }
+      + virtual_machine_id             = (known after apply)
+
+      + ip_configuration {
+          + gateway_load_balancer_frontend_ip_configuration_id = (known after apply)
+          + name                                               = "internal"
+          + primary                                            = (known after apply)
+          + private_ip_address                                 = (known after apply)
+          + private_ip_address_allocation                      = "Dynamic"
+          + private_ip_address_version                         = "IPv4"
+          + public_ip_address_id                               = (known after apply)
+          + subnet_id                                          = (known after apply)
+        }
+    }
+
+  # azurerm_network_security_group.app will be created
+  + resource "azurerm_network_security_group" "app" {
+      + id                  = (known after apply)
+      + location            = "swedencentral"
+      + name                = "cloud-notes-nsg"
+      + resource_group_name = "cloud-notes-rg"
+      + security_rule       = [
+          + {
+              + access                                     = "Allow"
+              + description                                = ""
+              + destination_address_prefix                 = "*"
+              + destination_address_prefixes               = []
+              + destination_application_security_group_ids = []
+              + destination_port_range                     = "80"
+              + destination_port_ranges                    = []
+              + direction                                  = "Inbound"
+              + name                                       = "Allow-HTTP"
+              + priority                                   = 100
+              + protocol                                   = "Tcp"
+              + source_address_prefix                      = "Internet"
+              + source_address_prefixes                    = []
+              + source_application_security_group_ids      = []
+              + source_port_range                          = "*"
+              + source_port_ranges                         = []
+            },
+        ]
+      + tags                = {
+          + "course"  = "elte-cloud-native-2026"
+          + "project" = "cloud-notes"
+        }
+    }
+
+  # azurerm_public_ip.app will be created
+  + resource "azurerm_public_ip" "app" {
+      + allocation_method       = "Static"
+      + ddos_protection_mode    = "VirtualNetworkInherited"
+      + domain_name_label       = (known after apply)
+      + fqdn                    = (known after apply)
+      + id                      = (known after apply)
+      + idle_timeout_in_minutes = 4
+      + ip_address              = (known after apply)
+      + ip_version              = "IPv4"
+      + location                = "swedencentral"
+      + name                    = "cloud-notes-ip"
+      + resource_group_name     = "cloud-notes-rg"
+      + sku                     = "Standard"
+      + sku_tier                = "Regional"
+      + tags                    = {
+          + "course"  = "elte-cloud-native-2026"
+          + "project" = "cloud-notes"
+        }
+    }
+
+  # azurerm_resource_group.main will be created
+  + resource "azurerm_resource_group" "main" {
+      + id       = (known after apply)
+      + location = "swedencentral"
+      + name     = "cloud-notes-rg"
+      + tags     = {
+          + "course"  = "elte-cloud-native-2026"
+          + "project" = "cloud-notes"
+        }
+    }
+
+  # azurerm_role_assignment.deployer[0] will be created
+  + resource "azurerm_role_assignment" "deployer" {
+      + condition_version                = (known after apply)
+      + id                               = (known after apply)
+      + name                             = (known after apply)
+      + principal_id                     = "c587d1a4-a204-4e4b-9505-0501ad921fb5"
+      + principal_type                   = "ServicePrincipal"
+      + role_definition_id               = (known after apply)
+      + role_definition_name             = "Virtual Machine Contributor"
+      + scope                            = (known after apply)
+      + skip_service_principal_aad_check = (known after apply)
+    }
+
+  # azurerm_subnet.app will be created
+  + resource "azurerm_subnet" "app" {
+      + address_prefixes                              = [
+          + "10.10.1.0/24",
+        ]
+      + default_outbound_access_enabled               = true
+      + id                                            = (known after apply)
+      + name                                          = "app-subnet"
+      + private_endpoint_network_policies             = "Disabled"
+      + private_link_service_network_policies_enabled = true
+      + resource_group_name                           = "cloud-notes-rg"
+      + virtual_network_name                          = "cloud-notes-vnet"
+    }
+
+  # azurerm_subnet_network_security_group_association.app will be created
+  + resource "azurerm_subnet_network_security_group_association" "app" {
+      + id                        = (known after apply)
+      + network_security_group_id = (known after apply)
+      + subnet_id                 = (known after apply)
+    }
+
+  # azurerm_virtual_network.main will be created
+  + resource "azurerm_virtual_network" "main" {
+      + address_space                  = [
+          + "10.10.0.0/16",
+        ]
+      + dns_servers                    = (known after apply)
+      + guid                           = (known after apply)
+      + id                             = (known after apply)
+      + location                       = "swedencentral"
+      + name                           = "cloud-notes-vnet"
+      + private_endpoint_vnet_policies = "Disabled"
+      + resource_group_name            = "cloud-notes-rg"
+      + subnet                         = (known after apply)
+      + tags                           = {
+          + "course"  = "elte-cloud-native-2026"
+          + "project" = "cloud-notes"
+        }
+    }
+
+  # random_password.db will be created
+  + resource "random_password" "db" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 32
+      + lower       = true
+      + min_lower   = 0
+      + min_numeric = 0
+      + min_special = 0
+      + min_upper   = 0
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # random_string.suffix will be created
+  + resource "random_string" "suffix" {
+      + id          = (known after apply)
+      + length      = 6
+      + lower       = true
+      + min_lower   = 0
+      + min_numeric = 0
+      + min_special = 0
+      + min_upper   = 0
+      + number      = true
+      + numeric     = true
+      + result      = (known after apply)
+      + special     = false
+      + upper       = false
+    }
+
+  # tls_private_key.admin will be created
+  + resource "tls_private_key" "admin" {
+      + algorithm                     = "RSA"
+      + ecdsa_curve                   = "P224"
+      + id                            = (known after apply)
+      + private_key_openssh           = (sensitive value)
+      + private_key_pem               = (sensitive value)
+      + private_key_pem_pkcs8         = (sensitive value)
+      + public_key_fingerprint_md5    = (known after apply)
+      + public_key_fingerprint_sha256 = (known after apply)
+      + public_key_openssh            = (known after apply)
+      + public_key_pem                = (known after apply)
+      + rsa_bits                      = 4096
+    }
+
+Plan: 12 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + app_url                = (known after apply)
+  + deployer_role_assigned = true
+  + public_ip              = (known after apply)
+  + resource_group         = "cloud-notes-rg"
+  + vm_name                = "cloud-notes-vm"
+random_string.suffix: Creating...
+random_password.db: Creating...
+random_string.suffix: Creation complete after 0s [id=0k4kc7]
+tls_private_key.admin: Creating...
+random_password.db: Creation complete after 0s [id=none]
+tls_private_key.admin: Creation complete after 1s [id=b34756774d9b5375e9985bbe317f0e2850bcc296]
+azurerm_resource_group.main: Creating...
+azurerm_resource_group.main: Still creating... [10s elapsed]
+azurerm_resource_group.main: Still creating... [20s elapsed]
+azurerm_resource_group.main: Creation complete after 26s [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg]
+azurerm_role_assignment.deployer[0]: Creating...
+azurerm_virtual_network.main: Creating...
+azurerm_network_security_group.app: Creating...
+azurerm_public_ip.app: Creating...
+azurerm_network_security_group.app: Creation complete after 5s [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/networkSecurityGroups/cloud-notes-nsg]
+azurerm_virtual_network.main: Creation complete after 7s [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/virtualNetworks/cloud-notes-vnet]
+azurerm_subnet.app: Creating...
+azurerm_public_ip.app: Creation complete after 8s [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/publicIPAddresses/cloud-notes-ip]
+azurerm_role_assignment.deployer[0]: Still creating... [10s elapsed]
+azurerm_subnet.app: Creation complete after 7s [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/virtualNetworks/cloud-notes-vnet/subnets/app-subnet]
+azurerm_subnet_network_security_group_association.app: Creating...
+azurerm_network_interface.app: Creating...
+azurerm_role_assignment.deployer[0]: Still creating... [20s elapsed]
+azurerm_subnet_network_security_group_association.app: Creation complete after 8s [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/virtualNetworks/cloud-notes-vnet/subnets/app-subnet]
+azurerm_network_interface.app: Still creating... [10s elapsed]
+azurerm_network_interface.app: Creation complete after 10s [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/networkInterfaces/cloud-notes-nic]
+azurerm_linux_virtual_machine.app: Creating...
+azurerm_role_assignment.deployer[0]: Creation complete after 28s [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Authorization/roleAssignments/45314b66-41ee-7aa5-3905-6725a073354d]
+azurerm_linux_virtual_machine.app: Still creating... [10s elapsed]
+
+Error: creating Linux Virtual Machine (Subscription: "038703ee-1473-4201-a5c3-e112ff39e49e"
+Resource Group Name: "cloud-notes-rg"
+Virtual Machine Name: "cloud-notes-vm"): polling after CreateOrUpdate: polling failed: the Azure API returned the following error:
+
+Status: "AllocationFailed"
+Code: ""
+Message: "Allocation failed. We do not have sufficient capacity for the requested VM size in this region. Read more about improving likelihood of allocation success at http://aka.ms/allocation-guidance\r\nTry one of these alternative options to improve chance of allocation success:\n- Alternative VM sizes for the same region: Standard_B2ts_v2.\n"
+Activity Id: ""
+
+---
+
+API Response:
+
+----[start]----
+{
+  "startTime": "2026-12-07T11:13:08.111653+00:00",
+  "endTime": "2026-12-07T11:13:19.055069+00:00",
+  "status": "Failed",
+  "error": {
+    "code": "AllocationFailed",
+    "message": "Allocation failed. We do not have sufficient capacity for the requested VM size in this region. Read more about improving likelihood of allocation success at http://aka.ms/allocation-guidance\r\nTry one of these alternative options to improve chance of allocation success:\n- Alternative VM sizes for the same region: Standard_B2ts_v2.\n"
+  },
+  "name": "5c343656-a98d-4542-acaa-39a8060db84e"
+}
+-----[end]-----
+
+
+  with azurerm_linux_virtual_machine.app,
+  on vm.tf line 16, in resource "azurerm_linux_virtual_machine" "app":
+  16: resource "azurerm_linux_virtual_machine" "app" {
+
