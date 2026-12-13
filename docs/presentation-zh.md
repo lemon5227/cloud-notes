@@ -1,6 +1,6 @@
 # 先读这份：项目框架、老师要求、明天怎么讲
 
-更细的内容见 [demo-script-zh.md](demo-script-zh.md)（逐步演示脚本）和 [guide-zh.md](guide-zh.md)（每个文件和资源的解释、答辩问答）。
+更细的内容见 [demo-script-zh.md](demo-script-zh.md)（逐步演示脚本）、[guide-zh.md](guide-zh.md)（每个文件和资源的解释、答辩问答）和 [k8s-zh.md](k8s-zh.md)（Kubernetes 相关问题）。
 
 ---
 
@@ -124,4 +124,5 @@ az vm deallocate -g cloud-notes-rg -n cloud-notes-vm
 | GitHub 怎么登录 Azure？ | 用 OIDC 拿临时凭证，Azure 只信任这个仓库 main 分支发出的凭证。GitHub 里只存了 3 个 ID，没有存密码。 |
 | 为什么选虚拟机，不选 PaaS？ | 便宜，lab 里都练过，而且我能看清每一层；代价是系统补丁和备份要我自己负责。 |
 | 测试失败会怎样？ | 后面的步骤都不会执行，网站继续运行旧版本。 |
+| 为什么不用 Kubernetes？ | 作业说不需要、也不加分；一台机器两个容器，用 Compose 就够了。要搬过去的话：web 用 Deployment 加 Service，db 用 StatefulSet 加 PVC，密码放进 Secret（详见 k8s-zh.md）。 |
 | 再跑一次 `tofu apply` 会怎样？ | 什么都不改。代码和 Azure 上的实际情况一致，`tofu plan` 会显示 “No changes”。 |
