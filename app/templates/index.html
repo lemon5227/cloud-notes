@@ -5,43 +5,146 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ heading }}</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
-    h1 { margin-bottom: .25rem; }
-    form.add { display: flex; gap: .5rem; margin: 1.5rem 0; }
-    form.add input { flex: 1; padding: .5rem; font-size: 1rem; }
-    button { padding: .5rem .9rem; font-size: 1rem; cursor: pointer; }
-    ul { list-style: none; padding: 0; }
-    li { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-         border-bottom: 1px solid #ddd; padding: .6rem 0; }
-    li small { color: #777; display: block; }
-    li form button { font-size: .8rem; padding: .25rem .5rem; }
-    footer { margin-top: 2rem; color: #777; font-size: .85rem; }
+    /* A sheet of ruled notebook paper on a desk. Only HTML/CSS here: the
+       Python code decides WHAT is shown, this file decides HOW it looks. */
+    :root {
+      --desk:   #2c3646;  /* background around the sheet */
+      --paper:  #fdfdfb;
+      --rule:   #cddbeb;  /* the blue lines of the paper */
+      --margin: #e2686d;  /* the red margin line */
+      --ink:    #1d3a8a;  /* fountain-pen blue */
+      --pencil: #6b7385;  /* dates and quiet text */
+      --line:   2rem;     /* distance between two rules = one line of text */
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--desk);
+      color: var(--ink);
+      font: 1.05rem/var(--line) -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      padding: 3rem 1rem;
+    }
+    .sheet {
+      max-width: 44rem;
+      margin: 0 auto;
+      background-color: var(--paper);
+      /* red margin line + blue rules, drawn with gradients */
+      background-image:
+        linear-gradient(to right, transparent 4.5rem, var(--margin) 4.5rem, var(--margin) calc(4.5rem + 2px), transparent calc(4.5rem + 2px)),
+        repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px), var(--rule) var(--line));
+      background-position: 0 0, 0 calc(var(--line) * 4);
+      background-repeat: no-repeat, repeat;
+      background-size: 100% 100%, 100% 100%;
+      padding: var(--line) 2rem var(--line) 6rem;
+      border-radius: 3px;
+      box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, .35);
+      transform: rotate(-.4deg);
+    }
+    h1 {
+      margin: 0;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      font-size: 3rem;
+      line-height: calc(var(--line) * 2);
+      font-weight: 600;
+      letter-spacing: -.01em;
+    }
+    .intro { margin: 0 0 var(--line); color: var(--pencil); }
+
+    form.add { display: flex; gap: .75rem; margin: 0 0 var(--line); }
+    form.add input {
+      flex: 1;
+      min-width: 0;
+      height: var(--line);
+      border: 0;
+      border-bottom: 2px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      padding: 0 .25rem;
+    }
+    form.add input::placeholder { color: var(--pencil); }
+    form.add input:focus { outline: none; background: rgba(29, 58, 138, .06); }
+    form.add button {
+      height: var(--line);
+      border: 0;
+      border-radius: 3px;
+      background: var(--ink);
+      color: var(--paper);
+      font: inherit;
+      font-weight: 600;
+      padding: 0 1rem;
+      cursor: pointer;
+    }
+    form.add button:hover { background: #142a66; }
+
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { display: flex; align-items: baseline; gap: 1rem; min-height: var(--line); }
+    li .body { flex: 1; overflow-wrap: anywhere; }
+    li time { color: var(--pencil); font-size: .8rem; white-space: nowrap; }
+    li form { margin: 0; }
+    li button {
+      border: 0;
+      background: none;
+      color: var(--pencil);
+      font: inherit;
+      font-size: .8rem;
+      cursor: pointer;
+      padding: 0 .25rem;
+    }
+    li button:hover { color: var(--margin); text-decoration: line-through; }
+    .empty { color: var(--pencil); font-style: italic; margin: 0; }
+
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--margin); outline-offset: 2px; }
+
+    footer {
+      max-width: 44rem;
+      margin: 1.5rem auto 0;
+      color: #aab4c4;
+      font-size: .8rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+    footer code { color: #e4e9f1; }
+
+    @media (max-width: 560px) {
+      body { padding: 1.5rem .5rem; }
+      .sheet { padding-left: 3.25rem; padding-right: 1rem; transform: none;
+               background-image:
+                 linear-gradient(to right, transparent 2.25rem, var(--margin) 2.25rem, var(--margin) calc(2.25rem + 2px), transparent calc(2.25rem + 2px)),
+                 repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px), var(--rule) var(--line)); }
+      h1 { font-size: 2.25rem; }
+      li time { display: none; }
+    }
   </style>
 </head>
 <body>
-  <h1>{{ heading }}</h1>
-  <p>Notes are stored in PostgreSQL and survive redeployments.</p>
+  <main class="sheet">
+    <h1>{{ heading }}</h1>
+    <p class="intro">Saved in PostgreSQL, so they stay when a new version is deployed.</p>
 
-  <form class="add" method="post" action="{{ url_for('add_note') }}">
-    <input name="body" placeholder="Write a note…" maxlength="{{ max_length }}" required autofocus>
-    <button type="submit">Add</button>
-  </form>
+    <form class="add" method="post" action="{{ url_for('add_note') }}">
+      <input name="body" placeholder="Write a note…" maxlength="{{ max_length }}" required autofocus aria-label="New note">
+      <button type="submit">Save note</button>
+    </form>
 
-  {% if notes %}
-  <ul>
-    {% for note in notes %}
-    <li>
-      <span>{{ note.body }}<small>{{ note.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</small></span>
-      <form method="post" action="{{ url_for('delete_note', note_id=note.id) }}">
-        <button type="submit">Delete</button>
-      </form>
-    </li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  <p><em>No notes yet.</em></p>
-  {% endif %}
+    {% if notes %}
+    <ul>
+      {% for note in notes %}
+      <li>
+        <span class="body">{{ note.body }}</span>
+        <time datetime="{{ note.created_at.isoformat() }}">{{ note.created_at.strftime('%d %b, %H:%M') }}</time>
+        <form method="post" action="{{ url_for('delete_note', note_id=note.id) }}">
+          <button type="submit" aria-label="Delete this note">Delete</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">Nothing written yet. Your first note goes on this line.</p>
+    {% endif %}
+  </main>
 
-  <footer>Version: <code>{{ version }}</code> · deployed automatically by GitHub Actions</footer>
+  <footer>Running version <code>{{ version }}</code>, deployed automatically by GitHub Actions</footer>
 </body>
 </html>
