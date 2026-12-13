@@ -26,7 +26,7 @@ def test_home_page_shows_the_heading_and_version(client):
 
 def test_heading_is_my_notes():
     # The live demo changes this heading; update this test together with it.
-    assert HEADING == "Cloud Notes"
+    assert HEADING == "My Notes"
 
 
 def test_add_note_redirects_and_shows_the_note(client, store):

@@ -15,7 +15,7 @@ from flask import Flask, abort, redirect, render_template, request, url_for
 
 from .store import MAX_LENGTH, PostgresNoteStore, conninfo_from_env
 
-HEADING = "Cloud Notes"
+HEADING = "My Notes"
 
 
 def create_app(store=None):
