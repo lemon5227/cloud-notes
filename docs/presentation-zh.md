@@ -1,6 +1,6 @@
 # 先读这份：项目框架、老师要求、明天怎么讲
 
-更细的内容见 [demo-script-zh.md](demo-script-zh.md)（逐步演示脚本）、[guide-zh.md](guide-zh.md)（每个文件和资源的解释、答辩问答）和 [k8s-zh.md](k8s-zh.md)（Kubernetes 相关问题）。
+更细的内容见 [demo-script-zh.md](demo-script-zh.md)（逐步演示脚本）、[guide-zh.md](guide-zh.md)（每个文件和资源的解释、答辩问答）、[k8s-zh.md](k8s-zh.md)（Kubernetes 相关问题）和 [oral-exam-zh.md](oral-exam-zh.md)（口试规则、现场操作题、整门课的概念题）。
 
 ---
 
