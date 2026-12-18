@@ -10,9 +10,33 @@ following **Example A — Scripted Deployment on One VM**. The application
 started from the `lab 09/starter` project of the course; see
 [What was changed from the starter](#what-was-changed-from-the-starter).
 
-```text
-Provision (OpenTofu, once) → Deploy (Compose on the VM) → Automate (push to main → build → check → deploy → verify)
+**Live:** <http://cloud-notes-kz3zrz.belgiumcentral.cloudapp.azure.com>
+(`/healthz` checks the database, `/version` shows the deployed commit).
+The VM is deallocated between demos to save credit.
+
+### At a glance
+
+```mermaid
+flowchart LR
+  me(["Developer laptop"]) -- "tofu apply<br/>(once)" --> azure
+  me -- "git push main" --> gha["GitHub Actions<br/>test → image → deploy → verify"]
+  gha -- "OIDC login +<br/>Run command<br/>(every push)" --> azure
+  user(["Browser"]) -- "HTTP :80" --> azure
+  subgraph azure["Azure VM (belgiumcentral), firewall: port 80 only"]
+    web["web container<br/>Flask + gunicorn"] --> db[("db container<br/>PostgreSQL, no public port")]
+    db --- vol[("volume pgdata<br/>survives redeploys")]
+  end
 ```
+
+1. **Provision** — OpenTofu creates the resource group, network, firewall,
+   public IP and VM; cloud-init installs Docker and writes the database password.
+2. **Deploy** — `deploy.sh` runs `docker compose up` on the VM; only the web
+   container is replaced, the database volume stays.
+3. **Automate** — every push to `main` is tested, packaged as an image tagged
+   with the commit SHA, deployed, and verified from the internet. If any step
+   fails, the site keeps the previous version.
+
+The detailed diagram is in [Architecture](#architecture).
 
 ## Contents
 
