@@ -20,3 +20,22 @@ nc: connectx to 135.116.70.198 port 5432 (tcp) failed: Operation timed out
 $ nc -vz -w 5 135.116.70.198 22
 nc: connectx to 135.116.70.198 port 22 (tcp) failed: Operation timed out
 ```
+
+## 2026-12-18: environment moved to belgiumcentral
+
+swedencentral had no capacity to start the deallocated VM, so the environment
+was rebuilt in belgiumcentral with OpenTofu (see `tofu-apply-belgiumcentral.log`).
+The push of commit `05082b4` then deployed the application to the new VM:
+<https://github.com/lemon5227/cloud-notes/actions/runs/50262251566>
+(test, iac, image, deploy and verify all succeeded).
+
+```text
+$ curl http://cloud-notes-kz3zrz.belgiumcentral.cloudapp.azure.com/healthz
+ok
+$ curl http://cloud-notes-kz3zrz.belgiumcentral.cloudapp.azure.com/version
+05082b4235c56eb5d7ee1a74aa5d28abfd31f73b
+$ nc -vz -w 5 9.160.162.202 5432
+nc: connectx to 9.160.162.202 port 5432 (tcp) failed: Operation timed out
+$ nc -vz -w 5 9.160.162.202 22
+nc: connectx to 9.160.162.202 port 22 (tcp) failed: Operation timed out
+```
