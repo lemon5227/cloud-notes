@@ -126,3 +126,27 @@ az vm deallocate -g cloud-notes-rg -n cloud-notes-vm
 | 测试失败会怎样？ | 后面的步骤都不会执行，网站继续运行旧版本。 |
 | 为什么不用 Kubernetes？ | 作业说不需要、也不加分；一台机器两个容器，用 Compose 就够了。要搬过去的话：web 用 Deployment 加 Service，db 用 StatefulSet 加 PVC，密码放进 Secret（详见 k8s-zh.md）。 |
 | 再跑一次 `tofu apply` 会怎样？ | 什么都不改。代码和 Azure 上的实际情况一致，`tofu plan` 会显示 “No changes”。 |
+
+---
+
+## 五、现场可能用到的 az 命令（都已实测可用）
+
+英文版在 README 的 “Azure CLI cheat sheet” 部分，演示时可以直接从那里复制。下表是每条命令的用途，以及给老师看时怎么说。
+
+| 想做什么 | 命令 | 给老师看什么、怎么说 |
+| --- | --- | --- |
+| 登录 | `az login --tenant ikelte.onmicrosoft.com --use-device-code` | 登录过期时才需要 |
+| 虚拟机开着吗 | `az vm get-instance-view -g cloud-notes-rg -n cloud-notes-vm --query "instanceView.statuses[1].displayStatus" -o tsv` | `VM running` 或 `VM deallocated` |
+| 开机 / 停机 | `az vm start ...` / `az vm deallocate ...`（参数同上：`-g cloud-notes-rg -n cloud-notes-vm`） | deallocate 之后不收计算费 |
+| 机器规格、区域、IP | `az vm show -d -g cloud-notes-rg -n cloud-notes-vm --query "{size:hardwareProfile.vmSize, location:location, ip:publicIps, fqdn:fqdns}" -o table` | Standard_D2as_v4、belgiumcentral |
+| 项目所有资源 | `az resource list -g cloud-notes-rg -o table` | 6 个资源，都是 tofu 建的 |
+| **防火墙规则** | `az network nsg rule list -g cloud-notes-rg --nsg-name cloud-notes-nsg -o table` | **只有 Allow-HTTP 80 一条**，22 和 5432 都没开 |
+| **流水线的权限** | `az role assignment list -g cloud-notes-rg --query "[].{who:principalName, role:roleDefinitionName}" -o table` | **只有 Virtual Machine Contributor，范围只限这个资源组**（最小权限） |
+| **容器状态和日志** | README 里 “containers, running image, last log lines” 那条 | 两个容器都是 healthy；`.env` 里写的就是当前运行的镜像（sha-…）；日志里能看到每 10 秒一次的 `/healthz` 健康检查 |
+| **直接查数据库** | README 里 “the notes table” 那条 | 网页上加的笔记，在这里用 SQL 能查出来，证明真的存进了 PostgreSQL |
+| 开机脚本、数据卷、密码文件权限 | README 里 “first-boot result” 那条 | `cloud-init status: done`；数据卷 `cloud-notes_pgdata`；`db.env` 是 `-rw-------`，只有 root 能读 |
+| 某个区域开不了机 | `az vm list-skus -l <区域> --size <规格> -o table` 和 `az vm list-usage -l <区域> -o table` | 查规格是否可用、配额够不够（12 月 18 日搬到比利时就是这么查的） |
+
+**最值得主动展示的 3 条**：防火墙规则、流水线的权限、直接查数据库。分别对应老师要考的“安全配置”“最小权限”和“数据库连接”。
+
+注意：`run-command` 每次大约要 20–40 秒才会返回结果，演示时提前说一句 “this goes through the Azure API, no SSH”，等待时就不会冷场。

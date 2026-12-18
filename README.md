@@ -363,6 +363,52 @@ empty), so it is a manual operation.
 
 ## Operations
 
+### Azure CLI cheat sheet
+
+All commands run from a laptop after `az login`; none needs SSH. Commands on
+the VM go through Run command, the same mechanism the pipeline uses.
+
+```bash
+# Sign in (student subscription in the ELTE tenant)
+az login --tenant ikelte.onmicrosoft.com --use-device-code
+az account show -o table
+
+# State of the VM, start / stop
+az vm get-instance-view -g cloud-notes-rg -n cloud-notes-vm \
+  --query "instanceView.statuses[1].displayStatus" -o tsv
+az vm start      -g cloud-notes-rg -n cloud-notes-vm
+az vm deallocate -g cloud-notes-rg -n cloud-notes-vm
+
+# What exists: size, region, IP and DNS name; all resources of the project
+az vm show -d -g cloud-notes-rg -n cloud-notes-vm \
+  --query "{size:hardwareProfile.vmSize, location:location, ip:publicIps, fqdn:fqdns}" -o table
+az resource list -g cloud-notes-rg -o table
+
+# Security: the only inbound rule (port 80) and the pipeline's role
+az network nsg rule list -g cloud-notes-rg --nsg-name cloud-notes-nsg -o table
+az role assignment list -g cloud-notes-rg \
+  --query "[].{who:principalName, role:roleDefinitionName}" -o table
+
+# On the VM: containers, running image, last log lines
+az vm run-command invoke -g cloud-notes-rg -n cloud-notes-vm --command-id RunShellScript \
+  --scripts "cd /opt/cloud-notes && docker compose ps && cat .env && docker compose logs --tail 20 web" \
+  --query "value[0].message" -o tsv
+
+# On the VM: the notes table
+az vm run-command invoke -g cloud-notes-rg -n cloud-notes-vm --command-id RunShellScript \
+  --scripts "cd /opt/cloud-notes && docker compose exec -T db psql -U notes -d notes -c 'SELECT id, body, created_at FROM notes ORDER BY id DESC LIMIT 5;'" \
+  --query "value[0].message" -o tsv
+
+# On the VM: first-boot result, the data volume, file permissions
+az vm run-command invoke -g cloud-notes-rg -n cloud-notes-vm --command-id RunShellScript \
+  --scripts "cloud-init status; docker volume ls; ls -la /opt/cloud-notes" \
+  --query "value[0].message" -o tsv
+
+# Capacity / quota checks when a region or size fails (AllocationFailed)
+az vm list-skus -l belgiumcentral --size Standard_D2as_v4 -o table
+az vm list-usage -l belgiumcentral -o table
+```
+
 - **Logs:** `docker compose logs web` / `db` through Run command (as above);
   gunicorn writes an access log line per request. Pipeline logs and summaries
   are in the Actions tab; Run command calls appear in the resource group's
