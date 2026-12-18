@@ -66,7 +66,7 @@
 ```bash
 az login --tenant ikelte.onmicrosoft.com --use-device-code
 az vm start -g cloud-notes-rg -n cloud-notes-vm
-curl http://cloud-notes-0k4kc7.swedencentral.cloudapp.azure.com/healthz
+curl http://cloud-notes-kz3zrz.belgiumcentral.cloudapp.azure.com/healthz
 ```
 
 最后一条输出 `ok` 才算准备好。然后打开：网站、GitHub 的 Actions 页、Azure 门户的 `cloud-notes-rg`、VS Code（打开项目）、终端。在网站上先加一条笔记，比如 “Added before the demo”。

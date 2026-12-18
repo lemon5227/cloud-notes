@@ -188,13 +188,16 @@ Tools: Azure CLI, OpenTofu ≥ 1.8, Git, a GitHub account.
    ```
 
    Pick one and check the VM size is offered there (empty *Restrictions*):
-   `az vm list-skus -l swedencentral --size Standard_B2ats_v2 -o table`.
+   `az vm list-skus -l belgiumcentral --size Standard_D2as_v4 -o table`.
 
-   This deployment uses **`swedencentral`** with **`Standard_B2ts_v2`**:
-   `Standard_B2ats_v2` (in the free-services list of Azure for Students) was
-   `NotAvailableForSubscription` in polandcentral and austriaeast, and in
-   swedencentral the first apply failed with `AllocationFailed` (no capacity);
-   Azure suggested `Standard_B2ts_v2`, set with `vm_size` in `terraform.tfvars`.
+   This deployment now runs in **`belgiumcentral`** with **`Standard_D2as_v4`**.
+   It first ran in swedencentral on `Standard_B2ts_v2` (2026-12-07). On
+   2026-12-18 the stopped VM could not start again: swedencentral had no
+   capacity for any B-series size (`AllocationFailed`), and in the other four
+   allowed regions every B-series size is `NotAvailableForSubscription`. The
+   whole environment was moved by changing `location` and `vm_size` in
+   `terraform.tfvars`, `tofu destroy` and `tofu apply`, then redeployed by the
+   pipeline — no code change. Old evidence files carry a `-swedencentral` suffix.
 
 3. **Pipeline identity** (Entra app registration + federated credential for
    the `production` environment of this repository):
@@ -361,11 +364,11 @@ for your region). Everything is paid from the Azure for Students credit
 
 | Resource | ≈ per month |
 | --- | --- |
-| VM `Standard_B2ts_v2` (2 vCPU, 1 GiB), running 24/7 (`Standard_B2ats_v2` would be free: 750 h/month in the Azure for Students free services, when it has capacity) | $8–9 |
+| VM `Standard_D2as_v4` (2 vCPU, 8 GiB) in belgiumcentral, if running 24/7 (≈ $0.10/hour; it is deallocated between demos, so the real cost is a few dollars) | ≈ $70 |
 | OS disk, Standard SSD 30 GiB | $2–3 |
 | Standard static public IP | $3.7 |
 | VNet, NSG, NIC, role assignment, GHCR (public), GitHub Actions (public repo) | free |
-| **Total** | **≈ $13–15 / month (≈ $0.45 / day)** |
+| **Total** | **≈ $76 / month if never stopped; ≈ $6 / month (disk + IP) while deallocated** |
 
 Pause between demos (stops the VM compute charge; disk and IP still charged,
 data kept):

@@ -2,7 +2,7 @@
 
 每一步都写了**要做什么**、**要说什么**（英文原句，可以直接照着说），以及**可能被追问什么**。概念细节见 [guide-zh.md](guide-zh.md)。
 
-网址：http://cloud-notes-0k4kc7.swedencentral.cloudapp.azure.com
+网址：http://cloud-notes-kz3zrz.belgiumcentral.cloudapp.azure.com
 仓库：https://github.com/lemon5227/cloud-notes
 
 ---
@@ -13,7 +13,7 @@
 az login --tenant ikelte.onmicrosoft.com --use-device-code     # 用学校账号登录（如果已过期）
 az account set --subscription 038703ee-1473-4201-a5c3-e112ff39e49e
 az vm start -g cloud-notes-rg -n cloud-notes-vm                # 启动虚拟机，约 1–2 分钟
-curl http://cloud-notes-0k4kc7.swedencentral.cloudapp.azure.com/healthz   # 输出 ok 才继续
+curl http://cloud-notes-kz3zrz.belgiumcentral.cloudapp.azure.com/healthz   # 输出 ok 才继续
 cd ~/Projects/cloud-notes && git pull                          # 本地代码保持最新
 ```
 

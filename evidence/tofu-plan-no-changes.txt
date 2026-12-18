@@ -1,3 +1,14 @@
+random_string.suffix: Refreshing state... [id=kz3zrz]
+random_password.db: Refreshing state... [id=none]
+tls_private_key.admin: Refreshing state... [id=cdc3f7adae0b1bd90ab3b480844c03ecf443d872]
+azurerm_resource_group.main: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg]
+azurerm_public_ip.app: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/publicIPAddresses/cloud-notes-ip]
+azurerm_role_assignment.deployer[0]: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Authorization/roleAssignments/9209c26f-95dd-47ae-06da-81cd67b1e478]
+azurerm_network_security_group.app: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/networkSecurityGroups/cloud-notes-nsg]
+azurerm_virtual_network.main: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/virtualNetworks/cloud-notes-vnet]
+azurerm_subnet.app: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/virtualNetworks/cloud-notes-vnet/subnets/app-subnet]
+azurerm_subnet_network_security_group_association.app: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/virtualNetworks/cloud-notes-vnet/subnets/app-subnet]
+azurerm_network_interface.app: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Network/networkInterfaces/cloud-notes-nic]
 azurerm_linux_virtual_machine.app: Refreshing state... [id=/subscriptions/038703ee-1473-4201-a5c3-e112ff39e49e/resourceGroups/cloud-notes-rg/providers/Microsoft.Compute/virtualMachines/cloud-notes-vm]
 
 No changes. Your infrastructure matches the configuration.

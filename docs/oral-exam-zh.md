@@ -77,7 +77,7 @@
 az vm get-instance-view -g cloud-notes-rg -n cloud-notes-vm --query "instanceView.statuses[1].displayStatus" -o tsv
 
 # ② 网站和数据库健康吗？
-curl http://cloud-notes-0k4kc7.swedencentral.cloudapp.azure.com/healthz
+curl http://cloud-notes-kz3zrz.belgiumcentral.cloudapp.azure.com/healthz
 
 # ③ 看虚拟机上容器的状态和日志（用 Run command，和流水线部署用的是同一个机制）
 az vm run-command invoke -g cloud-notes-rg -n cloud-notes-vm --command-id RunShellScript \
@@ -109,8 +109,8 @@ az vm run-command invoke -g cloud-notes-rg -n cloud-notes-vm --command-id RunShe
 | 什么是云计算？（NIST 定义的 5 个特征） | 按需自助、通过网络访问、资源池化、快速弹性伸缩、按用量计费 | 我用一条命令就建出机器，停机后不收计算费 |
 | IaaS / PaaS / SaaS 的区别 | IaaS 租的是虚拟机，系统自己管；PaaS 只交代码，平台负责运行；SaaS 直接用成品软件（如 Office 365）。FaaS/Serverless 是只写函数、按调用次数计费 | 我的项目是 **IaaS**（作业的 Example A）；Example B 就是 PaaS |
 | 责任共担模型（provider responsibilities） | 云厂商负责机房、硬件、网络、虚拟化；IaaS 下，用户负责操作系统、补丁、应用、数据 | Azure 管硬件和网络；**我管 Ubuntu、Docker、应用和数据库备份** |
-| Region 和 Availability Zone | Region 是一个地理区域；AZ 是同一个区域里相互独立的机房，用来做高可用 | 我用的是 swedencentral 一个区域、一台机器，**没有做高可用**，机器挂了网站就停 |
-| 云的好处 | 工程上：快、可自动化、弹性；商业上：不用预先买硬件，按用量付费 | 每月大约 8–15 美元，用完可以一键删除 |
+| Region 和 Availability Zone | Region 是一个地理区域；AZ 是同一个区域里相互独立的机房，用来做高可用 | 我用的是 belgiumcentral 一个区域、一台机器（12 月 18 日瑞典没有容量，用 IaC 换到了比利时），**没有做高可用**，机器挂了网站就停 |
+| 云的好处 | 工程上：快、可自动化、弹性；商业上：不用预先买硬件，按用量付费 | 换区域只改了 tfvars 一行，然后 tofu apply 重建；用完可以 tofu destroy 一键删除 |
 
 ### 2. 计算（Compute）
 
@@ -156,7 +156,7 @@ az vm run-command invoke -g cloud-notes-rg -n cloud-notes-vm --command-id RunShe
 | VNet 和子网 | 云上的私有网络，划分成多个子网 | 10.10.0.0/16，子网 10.10.1.0/24 |
 | NSG / Security group | 按端口、协议、来源 IP 放行或拒绝流量，默认拒绝所有入站 | 只开放 80 端口 |
 | L4 和 L7 负载均衡 | L4 按 IP 和端口转发（Azure Load Balancer）；L7 能识别 HTTP，可以按路径转发、卸载 TLS（Application Gateway） | 我只有一台机器，没用负载均衡；要扩容就在前面加一个 |
-| DNS | 把域名解析成 IP | Azure 给公网 IP 分配了 `cloud-notes-0k4kc7.swedencentral.cloudapp.azure.com` |
+| DNS | 把域名解析成 IP | Azure 给公网 IP 分配了 `cloud-notes-kz3zrz.belgiumcentral.cloudapp.azure.com` |
 | VNet peering | 把两个 VNet 连起来，走内网互通 | 没用 |
 | 公网 IP 和私网 IP | 公网 IP 能从互联网访问；私网 IP 只在 VNet 内部可达 | 虚拟机有一个私网 IP，再挂了一个固定的公网 IP |
 

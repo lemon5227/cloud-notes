@@ -105,7 +105,7 @@
 | `cloud-notes-nsg` | Network security group | 防火墙：只允许 TCP 80 入站。22 和 5432 没有允许规则，会被内置的 DenyAllInBound（优先级 65500）拒绝 | 免费 |
 | `cloud-notes-ip` | Public IP，Standard SKU，Static | 固定公网地址，外加 DNS 名 `cloud-notes-xxxxxx.<region>.cloudapp.azure.com` | 约 $3.7/月 |
 | `cloud-notes-nic` | Network interface | 虚拟机的网卡，连接子网私有 IP 和公网 IP | 免费 |
-| `cloud-notes-vm` | Linux VM，Standard_B2ts_v2（swedencentral） | 2 vCPU、1 GiB 内存的突发型虚拟机，跑 Docker（原计划用免费额度内的 B2ats_v2，但当时没有容量） | 约 $8–9/月，从 $100 学生额度里扣 |
+| `cloud-notes-vm` | Linux VM，Standard_D2as_v4（belgiumcentral） | 2 vCPU、8 GiB 内存，跑 Docker（12 月 18 日从瑞典的 B2ts_v2 迁移过来，见第 6 节第 5 条） | 约 $0.10/小时，不用时停机 |
 | `cloud-notes-osdisk` | Managed disk，Standard SSD | 系统盘，Docker 卷（也就是数据库数据）也在上面 | 约 $2–3/月 |
 | role assignment | RBAC | 流水线身份只能管理这个资源组里的虚拟机 | 免费 |
 | （手动创建）Entra app `cloud-notes-github` | App registration + federated credential | GitHub Actions 的身份，只信任 `production` 环境签发的令牌 | 免费 |
@@ -164,6 +164,7 @@ Azure 负责物理机、虚拟化、网络底层、磁盘持久性、Run command
 2. **容量不足**：第一次 `tofu apply` 在 swedencentral 报 `AllocationFailed`（当时这个区域没有 B2ats_v2 的空闲容量），其余 11 个资源都已创建。按 Azure 的建议改成 `Standard_B2ts_v2`（只改了 tfvars 里的 `vm_size`）。重新 apply 时又报“资源已存在”，原因是 Azure 留下了一个创建失败的虚拟机对象，但它不在 state 里。删掉这个对象后再 apply 就成功了，这次只新增了 1 个资源，因为另外 11 个已经在 state 里。这正好说明了 state 的作用：OpenTofu 只认 state 里记录的资源。
 3. **zsh 的 `:e` 修饰符**：创建联邦凭据时写的是 `"$SUB_PREFIX:environment:production"`，zsh 把 `$SUB_PREFIX:e` 当成“取扩展名”的修饰符，结果 subject 变成了 `nvironment:production`，OIDC 登录必然会失败。改成 `${SUB_PREFIX}` 就好了。教训是：创建完要用 `federated-credential list` 核对一遍。
 4. **Run command 的参数**：lab 09 用 `$1` 接收一个参数。我传了两个没有名字的参数，结果在 VM 上 Run command 生成了 `export <值>` 语句，`$2` 取不到值，deploy.sh 失败。流水线检查 `DEPLOY_OK` 标记，把这个错误拦了下来；如果不检查，Run command 本身会显示成功。改成 `IMAGE=...`、`COMPOSE_B64=...` 这样的具名参数后，Run command 会把它们导出成环境变量。
+5. **停机后开不了机，整套环境换区域**（12 月 18 日）：停机（deallocated）后的虚拟机再启动时，Azure 要重新分配物理机，结果瑞典报 `AllocationFailed`，所有 B 系列规格都没有容量；另外 4 个允许的区域里，B 系列对学生订阅全部是 `NotAvailableForSubscription`。用 `az vm list-skus` 和 `az vm list-usage` 查到比利时的 `Standard_D2as_v4` 既可用、又有配额，于是只改了 `terraform.tfvars` 里的 `location` 和 `vm_size` 两行，执行 `tofu destroy` 再 `tofu apply` 重建，然后推送一次代码，由流水线把应用部署到新机器上。中途 apply 报了两次 “Provider produced inconsistent result”：资源其实已经建好了，只是 Azure 的查询接口还没同步，没记进 state。用 `tofu import` 把公网 IP 和子网导入 state，再 apply 就成功了。**这件事正好证明了 IaC 的价值：整套环境换一个区域，代码一行都不用改。** 代价是：网址变了，旧数据库里的数据没有迁移（只有测试数据）。
 
 ## 7. 课程其他内容快速复习（答辩可能问到）
 

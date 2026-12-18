@@ -1,8 +1,8 @@
-Name                ResourceGroup    Location       Type                                     Status
-------------------  ---------------  -------------  ---------------------------------------  ---------
-cloud-notes-vnet    cloud-notes-rg   swedencentral  Microsoft.Network/virtualNetworks        Succeeded
-cloud-notes-nsg     cloud-notes-rg   swedencentral  Microsoft.Network/networkSecurityGroups  Succeeded
-cloud-notes-ip      cloud-notes-rg   swedencentral  Microsoft.Network/publicIPAddresses      Succeeded
-cloud-notes-nic     cloud-notes-rg   swedencentral  Microsoft.Network/networkInterfaces      Succeeded
-cloud-notes-vm      cloud-notes-rg   swedencentral  Microsoft.Compute/virtualMachines        Succeeded
-cloud-notes-osdisk  CLOUD-NOTES-RG   swedencentral  Microsoft.Compute/disks                  Succeeded
+Name                ResourceGroup    Location        Type                                     Status
+------------------  ---------------  --------------  ---------------------------------------  ---------
+cloud-notes-vnet    cloud-notes-rg   belgiumcentral  Microsoft.Network/virtualNetworks        Succeeded
+cloud-notes-ip      cloud-notes-rg   belgiumcentral  Microsoft.Network/publicIPAddresses      Succeeded
+cloud-notes-nsg     cloud-notes-rg   belgiumcentral  Microsoft.Network/networkSecurityGroups  Succeeded
+cloud-notes-nic     cloud-notes-rg   belgiumcentral  Microsoft.Network/networkInterfaces      Succeeded
+cloud-notes-vm      cloud-notes-rg   belgiumcentral  Microsoft.Compute/virtualMachines        Succeeded
+cloud-notes-osdisk  CLOUD-NOTES-RG   belgiumcentral  Microsoft.Compute/disks                  Succeeded
